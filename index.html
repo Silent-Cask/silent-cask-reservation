@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Serif+JP:wght@300;400;500&display=swap" rel="stylesheet">
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- ★追加：美しいポップアップを表示するためのツール（SweetAlert2）を読み込む -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
         :root { --bg-color: #121212; --text-color: #E0E0E0; --accent-color: #D4AF37; --font-en: 'Marcellus', serif; --font-ja: 'Noto Serif JP', serif; }
@@ -24,7 +26,6 @@
         .hero h1 { font-family: var(--font-en); font-size: 4rem; color: var(--accent-color); margin-bottom: 10px; letter-spacing: 0.15em; }
         .hero p { font-size: 1.2rem; font-weight: 300; }
         
-        /* ★追加：テスト稼働中アラートのスタイル */
         .test-alert { color: #fa5252; font-weight: bold; background: rgba(250, 82, 82, 0.1); padding: 10px 20px; border-radius: 5px; border: 1px solid #fa5252; margin-bottom: 20px; font-size: 0.9rem; }
         
         section { padding: 80px 20px; max-width: 800px; margin: 0 auto; }
@@ -102,7 +103,6 @@
         <h2 class="section-title">Reservation<span>ご予約</span></h2>
         <div class="reservation-form">
             <p style="color: #fa5252; font-weight: bold; text-align: center; margin-bottom: 20px;">※テスト稼働中のため、ご予約は無効となります。</p>
-            
             <p style="text-align: center; margin-bottom: 30px; font-size: 0.9rem; color: #aaa;">1日5席限定の完全予約制となっております。<br>※営業日は金曜・土曜のみとなります。</p>
             
             <div class="form-group">
@@ -246,19 +246,35 @@
             const email = document.getElementById('resEmail').value;
             const emailConfirm = document.getElementById('resEmailConfirm').value;
 
+            // ★修正：標準のalert()をやめて、SweetAlert2の美しいポップアップに変更
             if (!date || !time || !name || !email || !emailConfirm) { 
-                alert("すべての必須項目を入力してください。"); 
+                Swal.fire({
+                    icon: 'warning',
+                    title: '入力エラー',
+                    text: 'すべての必須項目を入力してください。',
+                    confirmButtonColor: '#D4AF37'
+                });
                 return; 
             }
 
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailPattern.test(email)) {
-                alert("メールアドレスの形式が正しくありません。");
+                Swal.fire({
+                    icon: 'error',
+                    title: 'メールアドレスエラー',
+                    text: 'メールアドレスの形式が正しくありません。',
+                    confirmButtonColor: '#D4AF37'
+                });
                 return;
             }
 
             if (email !== emailConfirm) {
-                alert("メールアドレスと確認用メールアドレスが一致しません。\n入力内容をご確認ください。");
+                Swal.fire({
+                    icon: 'error',
+                    title: '確認用メールアドレス不一致',
+                    text: 'メールアドレスと確認用メールアドレスが一致しません。入力内容をご確認ください。',
+                    confirmButtonColor: '#D4AF37'
+                });
                 return;
             }
 
@@ -274,7 +290,12 @@
             }]);
 
             if (error) {
-                alert("予約エラー: " + error.message);
+                Swal.fire({
+                    icon: 'error',
+                    title: '予約エラー',
+                    text: 'システムエラーが発生しました。: ' + error.message,
+                    confirmButtonColor: '#D4AF37'
+                });
                 submitBtn.innerText = "RESERVE NOW"; submitBtn.disabled = false;
                 return;
             }
@@ -296,7 +317,14 @@
                     })
                 });
                 
-                alert("ご予約が完了しました！\n入力されたメールアドレス宛に確認メールを送信しました。");
+                // ★修正：予約完了時も美しいポップアップでお知らせ
+                Swal.fire({
+                    icon: 'success',
+                    title: 'ご予約完了',
+                    text: 'ご予約が完了しました！入力されたメールアドレス宛に確認メールを送信しました。',
+                    confirmButtonColor: '#D4AF37'
+                });
+                
                 document.getElementById('resName').value = ""; 
                 document.getElementById('resEmail').value = "";
                 document.getElementById('resEmailConfirm').value = "";
@@ -304,7 +332,12 @@
 
             } catch (mailError) {
                 console.error("メール送信に失敗しました:", mailError);
-                alert("ご予約は完了しましたが、通信エラーにより自動メールが送信できませんでした。");
+                Swal.fire({
+                    icon: 'warning',
+                    title: '通信エラー',
+                    text: 'ご予約は完了しましたが、通信エラーにより自動確認メールが送信できませんでした。',
+                    confirmButtonColor: '#D4AF37'
+                });
             }
         }
     </script>
